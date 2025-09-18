@@ -24,7 +24,7 @@ async function sendMessage() {
         const response = await axios.post('https://api.openai.com/v1/chat/completions', {
             model: 'gpt-4.1-mini',
             messages: messages,
-            max_tokens: 200
+            max_tokens: 100
         }, {
             headers: {
                 'Content-Type': 'application/json',
@@ -33,14 +33,24 @@ async function sendMessage() {
         });
 
         const reply = response.data.choices[0].message.content.trim();
+
         // Display assistant reply
         const botMsg = document.createElement('p');
         botMsg.className = 'assistant';
         botMsg.textContent = reply;
         chatDiv.appendChild(botMsg);
 
+        // Extract code block if present and display in code-output
+        const codeOutput = document.getElementById('code-output');
+        const codeMatch = reply.match(/```([a-zA-Z]*)\n?([\s\S]*?)```/);
+        if (codeMatch) {
+            codeOutput.textContent = codeMatch[2].trim();
+        } else {
+            codeOutput.textContent = '';
+        }
+
         messages.push({ role: 'assistant', content: reply });
-        chatDiv.scrollTop = chatDiv.scrollHeight; // Scroll to bottom
+        chatDiv.scrollTop = chatDiv.scrollHeight;
     } catch (error) {
         console.error('Error:', error);
         chatDiv.innerHTML += `<p><strong>Error:</strong> ${error.message}</p>`;
